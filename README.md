@@ -7,11 +7,11 @@ by instruction, and talk to the model. Runs on the graphics card or on the proce
 
 | File | Size | What |
 |---|---|---|
-| [`Jeveration-8bit.gguf`](https://huggingface.co/akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | the original model in 8 bits: backbone, LoRA, image part, vision tower, chat, guide-map networks |
-| [`Jeveration-4bit-mix.gguf`](https://huggingface.co/akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | the same in a 4-bit mix (importance-weighted); a little less faithful |
+| [`Jeveration-8bit.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | the original model in 8 bits: backbone, LoRA, image part, vision tower, chat, guide-map networks |
+| [`Jeveration-4bit-mix.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | the same in a 4-bit mix (importance-weighted); a little less faithful |
 
 Each file is complete: it also carries the two guide-map networks (HED edges and Depth Anything V2 Small, 79 MB, as
-tensors `ann.*` that the native loader skips). Download them from [Hugging Face](https://huggingface.co/akbartus/Jeveration-Node-GGUF) (checksums in its `SHA256SUMS`) and put them in
+tensors `ann.*` that the native loader skips). Download them from [Hugging Face](https://huggingface.co/Akbartus/Jeveration-Node-GGUF) (each file page shows its SHA-256) and put them in
 `models/` (see `models/README.md`); they are too big for GitHub. Pick the model and **GPU / CPU** in the page
 (top right).
 
