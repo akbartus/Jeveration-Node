@@ -163,8 +163,8 @@ export function decodePng(buf) {
   return { width, height, rgb };
 }
 
-// PNG directly; other formats (JPEG, HEIC ...) through macOS's own `sips` converter. On Windows and Linux only PNG
-// (a clear error otherwise); the server never calls this: the page sends PNG.
+// PNG directly; other formats (JPEG, HEIC ...) through macOS's own `sips` converter; the server never calls
+// this: the page sends PNG.
 export function readImage(file) {
   const buf = fs.readFileSync(file);
   if (buf.readUInt32BE(0) === 0x89504E47) {

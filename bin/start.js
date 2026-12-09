@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// The `jeveration` command (package bin). npm's launchers (jeveration.cmd on Windows, the symlink elsewhere) run plain
+// The `jeveration` command (package bin). npm's launcher runs plain
 // `node bin/start.js`, without --experimental-ffi, so this starts the server in a child Node with the flags it needs.
 //   jeveration [--models DIR] [--cpu] [--build ID] [...]   start the web server (PORT, HOST as for bin/server.js)
-//   jeveration build-native [--cuda | --vulkan]            build the native libraries from source (git, cmake, C++)
+//   jeveration build-native [--cpu]                       build the native libraries from source (git, cmake, C++)
 // Models: --models DIR, else JEVERATION_MODELS, else ./models in the current folder if it exists, else the package's models/.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 
 if (args[0] === '-h' || args[0] === '--help') {
   console.log(`jeveration [--models DIR] [--cpu] [--build ID]   start the web page server (PORT=7860, HOST=127.0.0.1)
-jeveration build-native [--cuda | --vulkan]      build the native libraries from source (needs git, cmake, a C++ compiler)
+jeveration build-native [--cpu]                 build the native libraries from source (needs git, cmake, a C++ compiler)
 Models: --models DIR, or JEVERATION_MODELS, or ./models here, or the package's models folder.`);
   process.exit(0);
 }
@@ -41,8 +41,8 @@ if (args[0] === 'build-native') {
 
 const child = spawn(process.execPath, [...flags, script, ...args], { stdio: 'inherit', env });
 // Ctrl+C reaches the child too (same console / process group); other signals are passed on
-const forward = (sig) => () => { if (!(process.platform === 'win32' && sig === 'SIGINT')) child.kill(sig); };
-const sigs = process.platform === 'win32' ? ['SIGINT', 'SIGBREAK'] : ['SIGINT', 'SIGTERM', 'SIGHUP'];
+const forward = (sig) => () => child.kill(sig);
+const sigs = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 for (const sig of sigs) process.on(sig, forward(sig));
 child.on('error', (e) => { console.error(e.message); process.exit(1); });
 child.on('exit', (code, signal) => {

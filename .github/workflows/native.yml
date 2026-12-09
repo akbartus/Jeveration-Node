@@ -1,6 +1,6 @@
-# Prebuilt native libraries, esbuild-style: one small package per platform (jeveration-node-<platform>-<arch>, only a
-# lib/ folder), so people installing jeveration-node need no compiler. src/ffi.js looks for libraries in
-# JEVERATION_LIB_DIR, then native/lib (npm run build-native), then the installed per-platform package.
+# Prebuilt native libraries for macOS on Apple Silicon: one small package (jeveration-node-darwin-arm64, only a lib/
+# folder), so people installing jeveration-node need no compiler. src/ffi.js looks for libraries in
+# JEVERATION_LIB_DIR, then native/lib (npm run build-native), then that installed package.
 # Builds on every manual run and on version tags; a tag also attaches the packed .tgz files to its GitHub release.
 # Publishing to npm stays a manual step (see the end of this file).
 name: native
@@ -15,57 +15,38 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-14, platform: darwin, arch: arm64, pkg: darwin-arm64, flags: '' }                 # Apple Silicon, Metal
-          - { os: ubuntu-latest, platform: linux, arch: x64, pkg: linux-x64, flags: '-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON' }
-          - { os: windows-latest, platform: win32, arch: x64, pkg: win32-x64, flags: '-DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON' }
-          - { os: windows-latest, platform: win32, arch: x64, pkg: win32-x64-vulkan, flags: '--vulkan -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON', vulkan: true }
-    runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.vulkan == true }}     # the Vulkan variant is optional
+    runs-on: macos-14            # Apple Silicon, Metal
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-      - name: Vulkan SDK
-        if: matrix.vulkan
-        uses: humbletim/setup-vulkan-sdk@v1.2.1
-        with:
-          vulkan-query-version: latest
-          vulkan-components: Vulkan-Headers, Vulkan-Loader, Glslang
-          vulkan-use-cache: true
-      - name: Build (x64 builds target AVX2 CPUs, not the runner's own CPU)
-        shell: bash
-        run: node bin/build-native.js --flat --out dist/lib ${{ matrix.flags }}
+      - name: Build
+        run: node bin/build-native.js --flat --out dist/lib
       - name: Check that every library loads and every symbol resolves
-        shell: bash
         env:
           JEVERATION_LIB_DIR: dist/lib
         run: node --experimental-ffi --no-warnings --input-type=module -e "await import('./src/ffi.js'); console.log('ffi ok')"
-      - name: Package jeveration-node-${{ matrix.pkg }}
-        shell: bash
+      - name: Package jeveration-node-darwin-arm64
         run: |
           node -e "
             const fs = require('fs'), root = require('./package.json');
             fs.writeFileSync('dist/package.json', JSON.stringify({
-              name: 'jeveration-node-${{ matrix.pkg }}', version: root.version, license: root.license,
-              description: 'Prebuilt native libraries of jeveration-node for ${{ matrix.pkg }}',
-              os: ['${{ matrix.platform }}'], cpu: ['${{ matrix.arch }}'], files: ['lib/'],
+              name: 'jeveration-node-darwin-arm64', version: root.version, license: root.license,
+              description: 'Prebuilt native libraries of jeveration-node for darwin-arm64',
+              os: ['darwin'], cpu: ['arm64'], files: ['lib/'],
             }, null, 2));"
           cp NOTICE dist/
           cd dist && npm pack
       - uses: actions/upload-artifact@v4
         with:
-          name: jeveration-node-${{ matrix.pkg }}
+          name: jeveration-node-darwin-arm64
           path: dist/*.tgz
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: macos-14
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -76,7 +57,6 @@ jobs:
           files: packages/*.tgz
 
 # To publish (by hand, after checking the release files):
-#   npm publish jeveration-node-darwin-arm64-<version>.tgz   (and linux-x64, win32-x64)
-#   then list them in jeveration-node's package.json as optionalDependencies at that exact version
-#   ("jeveration-node-win32-x64": "<version>", ...) and npm publish jeveration-node itself;
-#   npm installs only the one whose os / cpu match. The Vulkan variant would need its own opt-in (e.g. JEVERATION_LIB_DIR).
+#   npm publish jeveration-node-darwin-arm64-<version>.tgz
+#   then list it in jeveration-node's package.json as an optionalDependency at that exact version
+#   ("jeveration-node-darwin-arm64": "<version>") and npm publish jeveration-node itself.

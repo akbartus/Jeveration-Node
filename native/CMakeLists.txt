@@ -1,8 +1,8 @@
 # Builds PrismML's llama.cpp fork (vendor/llama.cpp, checked out and patched by bin/build-native.js) as shared libraries,
-# plus the forwarding shim (shim.cpp -> libjnshim / jnshim.dll). Driven by bin/build-native.js; usable by hand too:
-#   cmake -S native -B vendor/build -DCMAKE_BUILD_TYPE=Release [-DGGML_METAL=ON | -DGGML_CUDA=ON | -DGGML_VULKAN=ON]
+# plus the forwarding shim (shim.cpp -> libjnshim). Driven by bin/build-native.js; usable by hand too:
+#   cmake -S native -B vendor/build -DCMAKE_BUILD_TYPE=Release [-DGGML_METAL=ON | -DGGML_METAL=OFF]
 #   cmake --build vendor/build --config Release --target jnshim
-# Every library lands in <build>/bin (with a Visual Studio generator: <build>/bin/Release).
+# Every library lands in <build>/bin (with the Xcode generator: <build>/bin/Release).
 cmake_minimum_required(VERSION 3.14...3.28)
 project(jnshim C CXX)
 
@@ -26,16 +26,11 @@ set(LLAMA_BUILD_APP        OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_MTMD       ON  CACHE BOOL "" FORCE)
 set(LLAMA_CURL             OFF CACHE BOOL "" FORCE)
 
-# all libraries side by side in one folder, finding each other there (macOS @loader_path, Linux $ORIGIN; Windows looks
-# next to the loading DLL / on PATH, see src/ffi.js)
+# all libraries side by side in one folder, finding each other there through @loader_path
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_BUILD_WITH_INSTALL_RPATH ON)
-if (APPLE)
-    set(CMAKE_INSTALL_RPATH "@loader_path")
-elseif (UNIX)
-    set(CMAKE_INSTALL_RPATH "$ORIGIN")
-endif()
+set(CMAKE_INSTALL_RPATH "@loader_path")
 
 add_subdirectory(${LLAMA_DIR} llama.cpp)
 
@@ -44,8 +39,3 @@ target_compile_features(jnshim PRIVATE cxx_std_17)
 # llama / ggml / mtmd bring their public include folders; clip.h and clip-impl.h sit next to mtmd.h
 target_include_directories(jnshim PRIVATE "${LLAMA_DIR}/tools/mtmd")
 target_link_libraries(jnshim PRIVATE mtmd llama ggml ggml-base)
-if (MSVC)
-    # MSVC names it jnshim.dll (no "lib" prefix), like llama.dll and ggml.dll; quiet the fopen deprecation warnings
-    target_compile_definitions(jnshim PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_compile_options(jnshim PRIVATE /utf-8)
-endif()

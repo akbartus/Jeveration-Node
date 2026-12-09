@@ -31,7 +31,7 @@ Three tabs that share one **Your pictures** strip:
 
 ## Needs
 
-- **macOS on Apple Silicon** (Metal). Windows and Linux are prepared but untested (see Windows and Limits).
+- **macOS on Apple Silicon** (Metal).
 - **Node 26 or newer**: the engine uses Node's built-in, still experimental `node:ffi`.
 - **cmake, git and a C++ compiler** (Xcode command line tools) to build the native libraries.
 - About 8 GB of free memory for the 8-bit file.
@@ -52,35 +52,13 @@ Then open http://127.0.0.1:7860.
 
 `npm run build-native` (`bin/build-native.js`; `sh native/build.sh` still works and calls it) clones PrismML's
 llama.cpp fork at a pinned commit into `vendor/`, applies three small patches from `native/patches`, and builds the
-libraries plus a small forwarding shim (`native/CMakeLists.txt`) into `native/lib`. Options: `-- --cuda`, `-- --vulkan`,
-`-- --cpu` (macOS without Metal), or any `-DGGML_...=...` for cmake.
+libraries plus a small forwarding shim (`native/CMakeLists.txt`) into `native/lib`. Options: `-- --cpu` (without
+Metal), or any `-DGGML_...=...` for cmake.
 
 As a command (from `npm pack`, or `npm install -g jeveration-node` once it is published): `jeveration --models DIR`
 (`--cpu`, `PORT`, `HOST` as above; default models folder: `./models` in the current folder). The package carries no
 model files: put them in that folder. Without a prebuilt
-`jeveration-node-<platform>-<arch>` package, build the libraries once with `jeveration build-native`.
-
-## Windows
-
-Untested on real Windows: prepared and checked on a Mac only. Needs:
-
-- **Windows 10/11, x64**, about 8 GB of free memory.
-- **Node 26 or newer**, **Git**, **CMake** (3.14+), and **Visual Studio 2022 Build Tools** with the
-  "Desktop development with C++" workload.
-
-In a normal Command Prompt or PowerShell (git, cmake and node on PATH), in this folder:
-
-```bat
-npm install
-npm run build-native
-npm start
-```
-
-`npm run build-native -- --cuda` (needs the CUDA Toolkit) or `npm run build-native -- --vulkan` (needs the Vulkan SDK)
-builds a GPU backend; the default is CPU only, which works but draws much more slowly than a GPU. The DLLs
-(`ggml-base.dll`, `ggml.dll`, `llama.dll`, `mtmd.dll`, `jnshim.dll`, ...) land in `native\lib`. Put the model files in
-`models\` as on macOS; to be safe, keep their path plain ASCII. With CUDA, the CUDA runtime DLLs must be on PATH (the toolkit's
-installer does that).
+`jeveration-node-darwin-arm64` package, build the libraries once with `jeveration build-native`.
 
 ## How it works
 
@@ -91,8 +69,8 @@ Node (src/*.js)  ──node:ffi──►  libllama + libggml + libmtmd  (PrismML
 
 The engine is a JavaScript port of Teveration 2's runtime. The shim exists only because `node:ffi` can't pass a C
 struct by value. The guide-map networks (`src/annotators.js`) run in plain JavaScript with Apple Accelerate, about
-1 s each; on Windows and Linux their matrix products go to ggml on the CPU instead (on a Mac: about 1.2 s for HED,
-1.7 s for depth; `JEVERATION_NO_ACCELERATE=1` forces it).
+1 s each (`JEVERATION_NO_ACCELERATE=1` sends their matrix products to ggml on the CPU instead: about 1.2 s for HED,
+1.7 s for depth).
 
 - **Correction rounds:** after the single pass, the least confident half of the 128 picture codes is redrawn twice, at
   temperature 0.6. This fixes most broken bodies, hands and faces, for about 0.35 s.
@@ -124,7 +102,7 @@ with the GPU switched off (`--cpu` or the page's GPU / CPU switch; 9 threads).
 - The 4-bit file is about as fast as the 8-bit one; it saves 1.2 GB of disk and memory, not time.
 - On the CPU, drawing stays usable (about 5 s a picture). Everything that reads a picture first (questions, edits,
   styles, maps) takes 25–50 s, and Sharp 1024 about 4 minutes.
-- Other computers will differ: a slower CPU, or Windows/Linux builds (untested), may be several times slower.
+- Other Macs will differ: one with fewer cores or less memory may be several times slower.
 
 ## Tested and not kept
 
@@ -138,9 +116,7 @@ Measured on 16 prompts × 2 seeds, scored by CLIP and by a yes/no checklist the 
 ## Limits
 
 - **`node:ffi` is experimental** in Node 26; its API may change.
-- **macOS only, as tested.** Windows: see above. On Linux, `npm run build-native` builds `.so` files (CPU; add
-  `-- --cuda` or `-- --vulkan` for a GPU), also untested. Both use ggml on the CPU for the guide maps instead of
-  Accelerate.
+- **macOS on Apple Silicon only.**
 - **Pictures are 512 px squares.** Wide, tall and 1024 are made from them.
 - The server answers one request at a time. It listens on 127.0.0.1; set `HOST=0.0.0.0` to serve other machines.
 
@@ -150,7 +126,7 @@ Measured on 16 prompts × 2 seeds, scored by CLIP and by a yes/no checklist the 
 |---|---|
 | `bin/server.js`, `public/` | the server and the page (`public/room3d.js`: 3D room view) |
 | `bin/start.js` | the `jeveration` command: starts the server with `--experimental-ffi` (or `build-native`) |
-| `bin/build-native.js` | builds the native libraries (macOS, Linux, Windows) |
+| `bin/build-native.js` | builds the native libraries |
 | `src/jeveration.js` | sampling, correction rounds, best of, chat, edits |
 | `src/backbone.js`, `src/imagenet.js` | the language model and the image parts (ggml graphs built from JS) |
 | `src/annotators.js` | HED and Depth Anything V2 Small in plain JS |
@@ -158,7 +134,7 @@ Measured on 16 prompts × 2 seeds, scored by CLIP and by a yes/no checklist the 
 | `src/clip_score.js`, `src/clip_bpe.js` | optional CLIP scoring and the CLIP tokenizer |
 | `src/upscale.js`, `src/dense_view.js`, `src/image.js`, `src/rng.js` | 1024 tiles, map colours, PNG, random numbers |
 | `native/` | CMake project, patches, shim (`native/lib`: the built libraries) |
-| `.github/workflows/native.yml` | prebuilt libraries per platform (macOS arm64, Linux x64, Windows x64) |
+| `.github/workflows/native.yml` | prebuilt libraries for macOS on Apple Silicon |
 
 ## Credit and licence
 

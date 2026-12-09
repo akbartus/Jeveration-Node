@@ -17,11 +17,7 @@
 #include <string>
 #include <vector>
 
-#ifdef _WIN32
-#define JN extern "C" __declspec(dllexport)
-#else
 #define JN extern "C" __attribute__((visibility("default")))
-#endif
 
 static void jn_quiet(ggml_log_level level, const char * text, void *) {
     if (level >= GGML_LOG_LEVEL_ERROR) fputs(text, stderr);

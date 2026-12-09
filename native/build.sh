@@ -1,5 +1,4 @@
 #!/bin/sh
-# Kept for old instructions: the build is bin/build-native.js now (macOS, Linux and Windows). Arguments pass through,
-# e.g. `sh native/build.sh --vulkan`; EXTRA_CMAKE="-DGGML_CUDA=ON" still works too.
+# Kept for old instructions: the build is bin/build-native.js now. Arguments pass through, e.g. `sh native/build.sh --cpu`.
 set -e
 exec node "$(cd "$(dirname "$0")/.." && pwd)/bin/build-native.js" "$@"

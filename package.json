@@ -8,9 +8,10 @@
     "node": ">=26"
   },
   "os": [
-    "darwin",
-    "linux",
-    "win32"
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
   ],
   "bin": {
     "jeveration": "bin/start.js"

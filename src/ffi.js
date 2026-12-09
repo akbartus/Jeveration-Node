@@ -7,14 +7,13 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const EXT = ffi.suffix;                                    // dylib, so or dll
-const WIN = process.platform === 'win32';
-// a library's file: libllama.dylib / libllama.so (and MinGW's libllama.dll), or llama.dll as MSVC names it; in a flat
-// folder without symlinks (a prebuilt package, npm drops symlinks) the soname file: libllama.0.dylib / libllama.so.0
+const EXT = ffi.suffix;                                    // dylib
+// a library's file: libllama.dylib; in a flat folder without symlinks (a prebuilt package, npm drops symlinks) the
+// versioned file: libllama.0.dylib
 const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function fileOf(dir, name) {
   const plain = [`${name}.${EXT}`, `${name.replace(/^lib/, '')}.${EXT}`].map((f) => path.join(dir, f)).find((f) => fs.existsSync(f));
-  if (plain || WIN || !fs.existsSync(dir)) return plain;
+  if (plain || !fs.existsSync(dir)) return plain;
   const soname = new RegExp(`^${esc(name)}\\.(\\d+\\.${esc(EXT)}|${esc(EXT)}\\.\\d+)$`);
   const f = fs.readdirSync(dir).find((x) => soname.test(x));
   return f && path.join(dir, f);
@@ -155,9 +154,7 @@ const defs = {
 const libs = [];
 const fns = {};
 // every symbol is looked up in each library in turn (ggml's registry functions sit in libggml, the tensor ops in
-// libggml-base). macOS / Linux: the shim links the others, so opening it first resolves them from the same folder
-// through its rpath. Windows has no rpath: the folder goes on PATH, and the DLLs are opened in dependency order
-// (ggml-base, the backends, ggml, llama, mtmd, the shim) so each finds the ones it needs already loaded.
+// libggml-base). The shim links the others, so opening it first resolves them from the same folder through its rpath.
 const LOOKUP = ['libjnshim', 'libllama', 'libggml', 'libggml-base', 'libggml-cpu', 'libmtmd'];
 const open = (name) => {
   const file = fileOf(LIB, name);
@@ -166,21 +163,7 @@ const open = (name) => {
   libs.push(lib);
   return lib;
 };
-let opened;
-if (WIN) {
-  const key = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
-  if (!(process.env[key] || '').split(path.delimiter).includes(LIB)) process.env[key] = LIB + path.delimiter + (process.env[key] || '');
-  const backends = fs.readdirSync(LIB).filter((f) => /^(lib)?ggml-(?!base\.)[\w-]+\.dll$/i.test(f)).map((f) => f.slice(0, -4))
-    .sort((a, b) => (/ggml-cpu$/i.test(b) ? 1 : 0) - (/ggml-cpu$/i.test(a) ? 1 : 0));        // ggml-cpu first, then cuda / vulkan / ...
-  const byName = new Map();
-  for (const name of ['libggml-base', ...backends, 'libggml', 'libllama', 'libmtmd', 'libjnshim']) {
-    const id = name.replace(/^lib/, '').toLowerCase();
-    if (!byName.has(id)) byName.set(id, open(name));
-  }
-  opened = LOOKUP.map((name) => byName.get(name.replace(/^lib/, '').toLowerCase()));
-} else {
-  opened = LOOKUP.map(open);
-}
+const opened = LOOKUP.map(open);
 for (const group of Object.values(defs)) {
   for (const [k, v] of Object.entries(group)) {
     if (!v) continue;

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Builds the native libraries into native/lib, on macOS, Linux and Windows (needs git, cmake and a C++ compiler):
+// Builds the native libraries into native/lib, on macOS (needs git, cmake and the Xcode command line tools):
 //   1. clones PrismML's llama.cpp fork into vendor/llama.cpp at the pinned commit (if missing)
 //   2. applies native/patches/*.patch (each checked first; one already applied is skipped)
 //   3. configures native/CMakeLists.txt (the fork as a subproject + the shim) and builds Release
-//   4. copies the shared libraries (.dylib / .so* / .dll) and the shim into native/lib
-// Usage: node bin/build-native.js [--cuda] [--vulkan] [--cpu] [--out DIR] [--flat] [--build-dir DIR] [--jobs N] [-DSOME_CMAKE=OPTION ...]
-//   macOS: Metal (--cpu turns it off). Windows / Linux: CPU unless --cuda or --vulkan. EXTRA_CMAKE (env) adds options too.
+//   4. copies the shared libraries (.dylib) and the shim into native/lib
+// Usage: node bin/build-native.js [--cpu] [--out DIR] [--flat] [--build-dir DIR] [--jobs N] [-DSOME_CMAKE=OPTION ...]
+//   Metal by default (--cpu turns it off). EXTRA_CMAKE (env) adds options too.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,7 +23,7 @@ const LL = path.resolve(value('--llama-dir', path.join(ROOT, 'vendor', 'llama.cp
 const BUILD = path.resolve(value('--build-dir', path.join(ROOT, 'vendor', 'build')));
 const OUT = path.resolve(value('--out', path.join(ROOT, 'native', 'lib')));
 const JOBS = value('--jobs', String(Math.max(1, Math.min(os.availableParallelism(), 16))));
-const win = process.platform === 'win32', mac = process.platform === 'darwin';
+if (process.platform !== 'darwin') { console.error('build-native: Jeveration Node runs on macOS only'); process.exit(1); }
 
 const run = (cmd, args, opts = {}) => {
   console.log('> ' + [cmd, ...args].join(' '));
@@ -39,7 +39,7 @@ tool('cmake');
 // ---- 1. the fork at the pinned commit -----------------------------------------------------------------------------------------
 if (!fs.existsSync(path.join(LL, 'CMakeLists.txt'))) {
   fs.mkdirSync(path.dirname(LL), { recursive: true });
-  // autocrlf off: the patches have LF line ends and must match the checkout on Windows too
+  // autocrlf off: the patches have LF line ends and must match the checkout
   run('git', ['clone', '-c', 'core.autocrlf=false', REPO, LL]);
   run('git', ['-C', LL, 'checkout', '-q', COMMIT]);
 } else {
@@ -59,34 +59,23 @@ for (const name of fs.readdirSync(PATCHES).filter((f) => f.endsWith('.patch')).s
 
 // ---- 3. configure and build --------------------------------------------------------------------------------------------------
 const opts = ['-DCMAKE_BUILD_TYPE=Release', `-DLLAMA_DIR=${LL.replace(/\\/g, '/')}`];
-if (mac) opts.push(flag('--cpu') ? '-DGGML_METAL=OFF' : '-DGGML_METAL=ON');
-if (flag('--cuda')) opts.push('-DGGML_CUDA=ON');
-if (flag('--vulkan')) opts.push('-DGGML_VULKAN=ON');
-if (win && !argv.some((a) => a === '-A' || a.startsWith('-G'))) {
-  // Visual Studio generators default to the host architecture; say x64 explicitly unless on ARM64 Windows
-  if (process.arch === 'x64' && !fs.existsSync(path.join(BUILD, 'CMakeCache.txt'))) opts.push('-A', 'x64');
-}
+opts.push(flag('--cpu') ? '-DGGML_METAL=OFF' : '-DGGML_METAL=ON');
 opts.push(...argv.filter((a) => a.startsWith('-D') || a.startsWith('-G')));
-const gi = argv.indexOf('-A'); if (gi >= 0 && argv[gi + 1]) opts.push('-A', argv[gi + 1]);
 if (process.env.EXTRA_CMAKE) opts.push(...process.env.EXTRA_CMAKE.split(/\s+/).filter(Boolean));
 
 run('cmake', ['-S', path.join(ROOT, 'native'), '-B', BUILD, ...opts]);
 run('cmake', ['--build', BUILD, '--config', 'Release', '--parallel', JOBS, '--target', 'jnshim']);
 
 // ---- 4. copy the libraries ---------------------------------------------------------------------------------------------------
-// single-config generators (Makefiles, Ninja): <build>/bin; Visual Studio / Xcode: <build>/bin/Release
+// Makefiles / Ninja: <build>/bin; Xcode: <build>/bin/Release
 const BIN = [path.join(BUILD, 'bin', 'Release'), path.join(BUILD, 'bin')].find((d) => fs.existsSync(d) && fs.readdirSync(d).some(isLib));
 if (!BIN) die(`no libraries found in ${path.join(BUILD, 'bin')}`);
-function isLib(f) {
-  if (win) return f.toLowerCase().endsWith('.dll');
-  if (mac) return f.endsWith('.dylib');
-  return /\.so(\.\d+)*$/.test(f);
-}
+function isLib(f) { return f.endsWith('.dylib'); }
 fs.mkdirSync(OUT, { recursive: true });
 let n = 0;
 const libs = fs.readdirSync(BIN).filter(isLib), link = (f) => fs.lstatSync(path.join(BIN, f)).isSymbolicLink();
 // --flat (for packages: npm drops symlinks): one real file per library, under the name the others load it by
-// (libllama.0.dylib / libllama.so.0, the link that points at the real file); src/ffi.js finds those names too
+// (libllama.0.dylib, the link that points at the real file); src/ffi.js finds those names too
 const flatKeep = (f) => link(f) ? !link(path.join(path.dirname(f), fs.readlinkSync(path.join(BIN, f)))) : !libs.some((g) => link(g) && fs.readlinkSync(path.join(BIN, g)) === f);
 for (const f of libs) {
   const src = path.join(BIN, f), dst = path.join(OUT, f);
@@ -96,6 +85,6 @@ for (const f of libs) {
   else fs.copyFileSync(src, dst);                                              // copyFileSync follows links
   n++;
 }
-const shim = ['libjnshim', 'jnshim'].map((b) => `${b}.${win ? 'dll' : mac ? 'dylib' : 'so'}`).find((f) => fs.existsSync(path.join(OUT, f)));
+const shim = fs.existsSync(path.join(OUT, 'libjnshim.dylib')) ? 'libjnshim.dylib' : null;
 if (!shim) die(`the shim was not built (no jnshim library in ${BIN})`);
 console.log(`copied ${n} libraries from ${BIN} to ${OUT} (shim: ${shim})`);
