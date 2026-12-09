@@ -1,0 +1,13 @@
+Jeveration-Node
+
+This code is a JavaScript port of the Teveration 2 runtime:
+  Teveration 2 by DmitrofNET, https://github.com/DmitrofNETDev/Teveration-2
+  Code: Apache License 2.0. Model files: CC BY 4.0 (credit required when you use or redistribute them).
+native/patches/0001, 0002 and 0005 are taken unchanged from Teveration 2 (cpp/patches).
+
+Built on PrismML's fork of llama.cpp (MIT), https://github.com/PrismML-Eng/llama.cpp
+The model: Jeveration (The Jeveration Authors), Qwen3.5-4B (Alibaba Cloud), TA-TiTok (Bytedance), CLIP (OpenAI), all Apache 2.0.
+models/annotators.gguf holds two networks, converted to GGUF unchanged in content:
+  ControlNet HED annotator (lllyasviel/Annotators, ControlNetHED.pth); that repository lists its licence as "other",
+  ControlNet itself (github.com/lllyasviel/ControlNet) is Apache 2.0.
+  Depth Anything V2 Small (depth-anything/Depth-Anything-V2-Small-hf), Apache 2.0.

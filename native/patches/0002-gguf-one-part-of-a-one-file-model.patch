@@ -1,0 +1,83 @@
+diff --git a/ggml/include/gguf.h b/ggml/include/gguf.h
+index b3a1e1230..7b1b1ad36 100644
+--- a/ggml/include/gguf.h
++++ b/ggml/include/gguf.h
+@@ -79,6 +79,9 @@ extern "C" {
+     // callback to simulate or wrap a FILE pointer - read up to `len` bytes at `offset` into `output` and return the number of bytes read
+     typedef size_t (*gguf_reader_callback_t)(void * userdata, void * output, uint64_t offset, size_t len);
+ 
++    // one-file models: name the part ("backbone", "adapter", "image", "mmproj") that the next gguf_init_* calls present as a
++    // file of its own; "" or NULL turns it off. Files without the key "single.version" are read as they are.
++    GGML_API void gguf_set_part(const char * part);
+     GGML_API struct gguf_context * gguf_init_empty(void);
+     GGML_API struct gguf_context * gguf_init_from_file_ptr(FILE * file, struct gguf_init_params params);
+     GGML_API struct gguf_context * gguf_init_from_file(const char * fname, struct gguf_init_params params);
+diff --git a/ggml/src/gguf.cpp b/ggml/src/gguf.cpp
+index 5b72a589c..0d09c086b 100644
+--- a/ggml/src/gguf.cpp
++++ b/ggml/src/gguf.cpp
+@@ -130,6 +130,16 @@ size_t gguf_type_size(enum gguf_type type) {
+     return it == GGUF_TYPE_SIZE.end() ? 0 : it->second;
+ }
+ 
++// the part of a one-file model that gguf_init_* presents (empty: the file as it is)
++static std::string & gguf_part() {
++    static std::string part;
++    return part;
++}
++
++void gguf_set_part(const char * part) {
++    gguf_part() = part ? part : "";
++}
++
+ struct gguf_kv {
+     std::string key;
+ 
+@@ -840,6 +850,47 @@ static struct gguf_context * gguf_init_from_reader(const struct gguf_reader & gr
+         }
+     }
+ 
++    // One-file models (Teveration): the file holds several models; the part named with gguf_set_part() is presented as if
++    // it were a file of its own. Its metadata keys and tensor names lose their prefix; tensor offsets stay relative to the
++    // file's one data section, so a loader that reads at gguf_get_data_offset() + gguf_get_tensor_offset() needs no change.
++    if (!gguf_part().empty() && gguf_find_key(ctx, "single.version") >= 0) {
++        const std::string part = gguf_part();
++        const bool base = part == "backbone";
++        const std::string tpre = part == "image" ? "img." : part == "adapter" ? "adp." : part == "mmproj" ? "mmp." : "";
++        const std::string kpre = "part." + part + ".";
++        if (!base && tpre.empty()) {
++            GGML_LOG_ERROR("%s: unknown part '%s'\n", __func__, part.c_str());
++            gguf_free(ctx);
++            return nullptr;
++        }
++        auto starts = [](const std::string & v, const char * p) { return v.rfind(p, 0) == 0; };
++        std::vector<struct gguf_kv> kv;
++        for (const auto & e : ctx->kv) {
++            const bool own = starts(e.key, "part.") || starts(e.key, "single.");
++            if (base ? !own : starts(e.key, kpre.c_str())) {
++                kv.push_back(e);
++                if (!base) {
++                    kv.back().key = e.key.substr(kpre.size());
++                }
++            }
++        }
++        std::vector<struct gguf_tensor_info> info;
++        for (const auto & ti : ctx->info) {
++            const std::string name = ti.t.name;
++            // "ann.": guide-map networks (HED, Depth Anything) that the JS side reads itself; no part of the model
++            const bool other = starts(name, "img.") || starts(name, "adp.") || starts(name, "mmp.") || starts(name, "ann.");
++            if (base ? !other : starts(name, tpre.c_str())) {
++                info.push_back(ti);
++                if (!base) {
++                    ggml_set_name(&info.back().t, name.substr(tpre.size()).c_str());
++                }
++            }
++        }
++        ctx->kv.swap(kv);
++        ctx->info.swap(info);
++        n_tensors = (int64_t) ctx->info.size();
++    }
++
+     // load the tensor data only if requested
+     if (params.ctx != nullptr) {
+         // if the provided gguf_context is no_alloc, then we create "empty" tensors and do not read the binary blob

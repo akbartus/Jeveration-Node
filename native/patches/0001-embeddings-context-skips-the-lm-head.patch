@@ -1,0 +1,15 @@
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 672b4a3..ee9e408 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -4385,7 +4385,9 @@ void llm_graph_context::build_pooling(
+ 
+ void llm_graph_context::build_logits() const {
+     // a pooled embeddings context outputs one vector per sequence, so its graph skips the LM head
+-    if (cparams.embeddings && pooling_type != LLAMA_POOLING_TYPE_NONE) {
++    // Teveration: so does every embeddings context. The engine reads hidden states only, and the head would project each of
++    // up to 432 output tokens onto the 248,320-word vocabulary.
++    if (cparams.embeddings) {
+         res->t_logits = nullptr;
+     }
+ 

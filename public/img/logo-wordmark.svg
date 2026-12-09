@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 104" role="img" aria-label="Jeveration Node">
+  <rect width="104" height="104" rx="22" fill="#2F5D50"/>
+  <g fill="#F3F1EA">
+    <rect x="44" y="20" width="12" height="12" rx="2"/><rect x="58" y="20" width="12" height="12" rx="2"/><rect x="72" y="20" width="12" height="12" rx="2"/>
+    <rect x="58" y="34" width="12" height="12" rx="2"/><rect x="58" y="48" width="12" height="12" rx="2"/><rect x="58" y="62" width="12" height="12" rx="2"/>
+    <rect x="44" y="74" width="12" height="12" rx="2"/><rect x="30" y="62" width="12" height="12" rx="2"/>
+  </g>
+  <rect x="72" y="62" width="12" height="12" rx="2" fill="#E0A43B"/>
+  <text x="128" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#2F5D50" letter-spacing="-0.5">Jeveration <tspan fill="#B9862A">Node</tspan></text>
+</svg>

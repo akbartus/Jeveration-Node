@@ -1,0 +1,37 @@
+{
+  "name": "jeveration-node",
+  "version": "0.1.0",
+  "description": "Jeveration image model (one 8-bit GGUF with chat) driven from Node.js over PrismML's llama.cpp/ggml, no C++ engine",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "bin": {
+    "jeveration": "bin/start.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "public/",
+    "native/shim.cpp",
+    "native/CMakeLists.txt",
+    "native/build.sh",
+    "native/patches/",
+    "models/README.md",
+    "README.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build-native": "node bin/build-native.js",
+    "start": "node --experimental-ffi --no-warnings bin/server.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

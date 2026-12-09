@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeveration Node</title>
+<link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+<script>/* theme before first paint: system, light or dark (saved) */ try { const t = localStorage.getItem('jev.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="/app.css">
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-attach" viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 000-18z" fill="currentColor"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 3v18M4 6h5v12H4zM15 6h5v12h-5z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></symbol>
+  </defs>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="brand"><img class="logo" src="/img/logo.svg" alt="" width="28" height="28"><span>Jeveration <span class="brand-sub">Node</span></span></div>
+  <div class="seg tabs" role="tablist" aria-label="What do you want to do">
+    <button type="button" role="tab" id="tab-create" aria-controls="p-create" aria-selected="true">Create</button>
+    <button type="button" role="tab" id="tab-edit" aria-controls="p-edit" aria-selected="false" tabindex="-1">Edit</button>
+    <button type="button" role="tab" id="tab-maps" aria-controls="p-maps" aria-selected="false" tabindex="-1">Maps &amp; 3D</button>
+  </div>
+  <div class="hdr-tools">
+    <span id="status" class="status" data-state="loading"><i class="dot" aria-hidden="true"></i><span class="txt">Connecting…</span></span>
+    <div class="seg radios proc" role="radiogroup" aria-label="Run on" data-tip="Run on the graphics card (fast) or the processor (slower, works anywhere)">
+      <label><input type="radio" name="proc" value="gpu" disabled><span>GPU</span></label><label><input type="radio" name="proc" value="cpu" disabled><span>CPU</span></label>
+    </div>
+    <label class="model"><span class="sr-only">Model</span><select id="build" disabled title="Which model file is loaded"></select></label>
+    <button type="button" id="theme-btn" class="btn btn-ghost btn-icon" aria-label="Theme: automatic. Click to change." data-tip="Theme"><svg class="i"><use href="#i-auto"/></svg></button>
+    <button type="button" id="help-btn" class="btn btn-ghost btn-icon" aria-label="Help" data-tip="Help (?)" aria-haspopup="dialog"><svg class="i"><use href="#i-help"/></svg></button>
+  </div>
+</header>
+
+<div id="banner" class="banner" role="alert" hidden><span class="txt"></span><button type="button" class="btn btn-secondary" id="banner-retry">Try again</button></div>
+
+<main id="main" tabindex="-1">
+  <!-- your pictures: every picture made, edited or added this session, shared by all three tabs -->
+  <section id="tray" class="tray" aria-labelledby="tray-h" hidden>
+    <div class="tray-head">
+      <h2 id="tray-h">Your pictures <span id="tray-n" class="count"></span></h2>
+      <span class="hint tray-hint">Click a picture for what you can do with it. They are kept until you close this page.</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="tray-add"><svg class="i"><use href="#i-plus"/></svg>Add a photo</button>
+    </div>
+    <div id="tray-list" class="tray-list" role="list"></div>
+  </section>
+
+  <!-- CREATE: talk, draw, ask -->
+  <section id="p-create" class="panel create" role="tabpanel" aria-labelledby="tab-create">
+    <div id="log" class="log" role="log" aria-live="polite" aria-label="Conversation">
+      <div class="welcome" id="welcome">
+        <svg class="i big" aria-hidden="true"><use href="#i-image"/></svg>
+        <h2>What would you like to make?</h2>
+        <p class="muted">Describe a picture in a few words, or click an example to try it now.</p>
+        <div class="chip-row center" id="examples"></div>
+        <ol class="steps">
+          <li><b>Describe</b><span>Say what you want to see. Short and concrete works best.</span></li>
+          <li><b>Pick a favourite</b><span>Open it big, save it, or make more like it.</span></li>
+          <li><b>Change it</b><span>Use <em>Edit</em> (“make it night”) or <em>Maps &amp; 3D</em> to walk through a room.</span></li>
+        </ol>
+        <p class="hint">You can also ask a question, or add your own photo: paperclip, drag it here, or paste.</p>
+      </div>
+    </div>
+
+    <form id="chat-form" class="composer-wrap" autocomplete="off">
+      <div id="attach-bar" class="attach-bar" hidden>
+        <img alt="Attached picture">
+        <div class="attach-txt"><b>Picture attached.</b> Ask about it (“what is in it?”) or say what to change (“make it watercolor”).
+          <span class="attach-more">For step-by-step changes use <button type="button" class="linkish" data-go="edit">Edit</button>; for room maps use <button type="button" class="linkish" data-go="maps">Maps &amp; 3D</button>.</span></div>
+        <button type="button" class="btn btn-ghost btn-icon" id="attach-x" aria-label="Remove the attached picture" data-tip="Remove"><svg class="i"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="composer">
+        <button type="button" class="btn btn-ghost btn-icon" id="chat-file" aria-label="Add a picture" data-tip="Add a picture"><svg class="i"><use href="#i-attach"/></svg></button>
+        <label for="chat-in" class="sr-only">Message</label>
+        <textarea id="chat-in" rows="1" placeholder="Describe a picture, or ask a question…" aria-describedby="chat-foot"></textarea>
+        <button type="submit" class="btn btn-primary send" id="chat-go" data-work><svg class="i"><use href="#i-send"/></svg><span class="label">Create</span></button>
+      </div>
+      <div id="chat-tip" class="tip" role="status" hidden></div>
+      <button type="button" class="btn btn-ghost btn-sm opts-toggle" id="opts-toggle" aria-expanded="false" aria-controls="opts"><span>Settings:</span> <span id="opts-sum"></span> <span aria-hidden="true">▾</span></button>
+      <div class="opts" id="opts">
+        <fieldset class="seg radios" aria-describedby="chat-foot"><legend>Pictures</legend>
+          <label><input type="radio" name="count" value="1">1</label><label><input type="radio" name="count" value="2" checked>2</label><label><input type="radio" name="count" value="4">4</label><label><input type="radio" name="count" value="8">8</label>
+        </fieldset>
+        <fieldset class="seg radios"><legend>Shape</legend>
+          <label title="Square"><input type="radio" name="shape" value="square" checked><span class="shape sq" aria-hidden="true"></span>Square</label>
+          <label title="Wide 16:9, cut from the middle of a square"><input type="radio" name="shape" value="wide"><span class="shape wd" aria-hidden="true"></span>Wide</label>
+          <label title="Tall 9:16, cut from the middle of a square"><input type="radio" name="shape" value="tall"><span class="shape tl" aria-hidden="true"></span>Tall</label>
+        </fieldset>
+        <fieldset class="seg radios"><legend>Detail</legend>
+          <label title="512 px, about 1 s a picture"><input type="radio" name="size" value="512" checked>Standard</label>
+          <label title="1024 px: redrawn in 9 tiles for real detail, about 14 s a picture (about 4 min on the CPU)"><input type="radio" name="size" value="1024">Sharp · slow</label>
+        </fieldset>
+        <details class="more-opts">
+          <summary>More</summary>
+          <fieldset class="seg radios"><legend>Best of</legend>
+            <label><input type="radio" name="best" value="1" checked>1</label><label><input type="radio" name="best" value="2">2</label><label><input type="radio" name="best" value="4">4</label>
+          </fieldset>
+          <p class="hint">Best of 4: draws 4 for each picture and keeps the best one. About 1 s for each extra. Not used when a picture is attached.</p>
+        </details>
+        <span class="opts-end"><span class="est" id="est" aria-live="off"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="chat-new" data-tip="Clear the conversation (your pictures stay)">New chat</button></span>
+      </div>
+      <p class="foot hint" id="chat-foot">Enter to send · Shift+Enter for a new line · Words in your message (“4 pictures”, “wide”, “1024”) win over these settings. <button type="button" class="linkish" data-help="h-make">Prompt tips</button></p>
+    </form>
+  </section>
+
+  <!-- EDIT: one picture, changed step by step -->
+  <section id="p-edit" class="panel edit" role="tabpanel" aria-labelledby="tab-edit" hidden>
+    <div class="ed-stage">
+      <div id="ed-empty" class="drop big" data-drop="edit">
+        <svg class="i big" aria-hidden="true"><use href="#i-edit"/></svg>
+        <h2>Choose a picture to change</h2>
+        <p class="muted">Drop a photo here, paste one, or choose a file.</p>
+        <button type="button" class="btn btn-primary" data-choose="edit">Choose a file</button>
+        <div class="picker" data-pick="edit"></div>
+      </div>
+      <div id="ed-view" hidden>
+        <div class="compare" id="cmp">
+          <img id="ed-after" alt="">
+          <div class="before" id="ed-before-wrap" hidden><img id="ed-before" alt=""></div>
+          <input type="range" id="cmp-range" min="0" max="100" value="50" aria-label="Compare: drag left for after, right for before" hidden>
+          <span class="tag tag-l" id="tag-before" hidden>Before</span><span class="tag tag-r" id="tag-after" hidden>After</span>
+          <span class="badge" id="ed-badge" hidden></span>
+          <div class="veil" id="ed-veil" hidden><div class="progress indet"><i></i></div><span id="ed-veil-txt">Working…</span></div>
+        </div>
+        <div class="ed-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="ed-undo" aria-label="Undo (go back one version)" data-tip="Undo (Ctrl+Z)"><svg class="i"><use href="#i-undo"/></svg>Undo</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ed-redo" aria-label="Redo" data-tip="Redo (Ctrl+Shift+Z)"><svg class="i"><use href="#i-redo"/></svg><span class="sr-only">Redo</span></button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ed-cmp" aria-pressed="false" data-tip="Slide between before and after"><svg class="i"><use href="#i-compare"/></svg>Compare</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="ed-again" data-work data-tip="Same change, new attempt"><svg class="i"><use href="#i-retry"/></svg>Try again</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ed-save"><svg class="i"><use href="#i-save"/></svg>Save</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="ed-other" data-tip="Start with another picture"><svg class="i"><use href="#i-image"/></svg>Other picture</button>
+        </div>
+        <h3 class="sub">Versions <span class="hint">click one to go back to it</span></h3>
+        <div id="ed-hist" class="versions" role="list"></div>
+      </div>
+    </div>
+    <div class="ed-side">
+      <form id="ed-form" autocomplete="off">
+        <label for="ed-in" class="h2">What should change?</label>
+        <div class="composer small">
+          <textarea id="ed-in" rows="1" placeholder="e.g. make the sofa red"></textarea>
+          <button type="submit" class="btn btn-primary" id="ed-go" data-work>Apply</button>
+        </div>
+      </form>
+      <div id="ed-tip" class="tip" role="status" hidden></div>
+      <div id="ed-note" class="note" role="status" aria-live="polite"></div>
+      <div class="chip-groups">
+        <div><h3 class="sub">Light &amp; time</h3><div class="chip-row">
+          <button type="button" class="chip" data-work data-ed="make it night, dark sky, lamps glowing">Night</button>
+          <button type="button" class="chip" data-work data-ed="make it sunset, warm golden light">Sunset</button>
+          <button type="button" class="chip" data-work data-ed="make it a bright sunny morning">Morning</button>
+          <button type="button" class="chip" data-work data-ed="make it foggy">Fog</button></div></div>
+        <div><h3 class="sub">Season</h3><div class="chip-row">
+          <button type="button" class="chip" data-work data-ed="make it winter with snow">Winter</button>
+          <button type="button" class="chip" data-work data-ed="make it autumn with orange leaves">Autumn</button>
+          <button type="button" class="chip" data-work data-ed="make it spring with flowers in bloom">Spring</button></div></div>
+        <div><h3 class="sub">Style</h3><div class="chip-row">
+          <button type="button" class="chip" data-work data-ed="make it ghibli">Ghibli</button>
+          <button type="button" class="chip" data-work data-ed="make it anime">Anime</button>
+          <button type="button" class="chip" data-work data-ed="make it watercolor">Watercolor</button>
+          <button type="button" class="chip" data-work data-ed="colorize it">Colorize</button></div></div>
+        <div><h3 class="sub">Colour <span class="hint">fills the box: type the thing</span></h3><div class="chip-row">
+          <button type="button" class="chip" data-fill="make the ___ red">Red…</button>
+          <button type="button" class="chip" data-fill="make the ___ blue">Blue…</button>
+          <button type="button" class="chip" data-fill="make the ___ wooden">Wood…</button>
+          <button type="button" class="chip" data-fill="make the ___ black and white">B&amp;W…</button></div></div>
+      </div>
+      <div class="card soft works">
+        <b>Works well:</b> colours, materials, light, time of day, season, style. The layout stays the same.<br>
+        <b>Redraws the picture:</b> adding, removing or swapping things. The idea comes through, the layout changes.
+        <button type="button" class="linkish" data-help="h-edit">More about editing</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAPS & 3D: room maps of a picture, and new pictures with its shape -->
+  <section id="p-maps" class="panel maps" role="tabpanel" aria-labelledby="tab-maps" hidden>
+    <div class="mp-src card">
+      <h2 class="h2">Picture</h2>
+      <div id="mp-empty" class="drop" data-drop="maps">
+        <svg class="i big" aria-hidden="true"><use href="#i-cube"/></svg>
+        <p><b>Choose a picture</b><br><span class="muted">Drop or paste a photo, or choose a file. Photos of indoor rooms work best.</span></p>
+        <button type="button" class="btn btn-primary" data-choose="maps">Choose a file</button>
+        <div class="picker" data-pick="maps"></div>
+      </div>
+      <div id="mp-have" hidden>
+        <img id="mp-img" alt="The picture to analyse">
+        <button type="button" class="btn btn-ghost btn-sm" id="mp-other"><svg class="i"><use href="#i-image"/></svg>Other picture</button>
+      </div>
+    </div>
+
+    <div class="mp-main">
+      <div class="card">
+        <div class="card-head"><h2 class="h2">Room maps and 3D</h2><button type="button" class="btn btn-ghost btn-icon" data-help="h-maps" aria-label="Help about room maps"><svg class="i"><use href="#i-help"/></svg></button></div>
+        <p class="muted">Finds what is where (walls, floor, furniture), how far away it is, and builds a 3D view you can turn around.</p>
+        <button type="button" class="btn btn-primary" id="mp-go" data-work disabled><svg class="i"><use href="#i-cube"/></svg>Analyse the room</button>
+        <div id="mp-out" hidden>
+          <div class="seg viewtabs" role="tablist" aria-label="Map to show" id="mp-tabs">
+            <button type="button" role="tab" data-v="seg" aria-selected="true">Objects</button>
+            <button type="button" role="tab" data-v="depth" aria-selected="false" tabindex="-1">Depth</button>
+            <button type="button" role="tab" data-v="normal" aria-selected="false" tabindex="-1">Surfaces</button>
+            <button type="button" role="tab" data-v="3d" aria-selected="false" tabindex="-1">3D</button>
+          </div>
+          <div class="mp-view" id="mp-view" role="tabpanel"></div>
+          <p class="hint" id="mp-cap"></p>
+          <div class="legend" id="mp-legend"></div>
+          <div class="ctl3d" id="ctl3d" hidden>
+            <label>Colour <select id="c3d"><option value="photo">Photo</option><option value="seg">Objects</option><option value="normal">Surfaces</option><option value="depth">Depth</option></select></label>
+            <button type="button" class="btn btn-secondary btn-sm" id="h3d">Reset view</button>
+            <details><summary>Advanced</summary>
+              <div class="adv">
+                <label>Field of view <input type="range" id="f3d" min="40" max="110" step="1" value="60"> <span id="fv3d">60°</span></label>
+                <button type="button" class="btn btn-ghost btn-sm" id="fit3d" title="Pick the field of view that agrees best with the surface directions">Auto-fit</button>
+                <label class="check"><input type="checkbox" id="l3d" checked> Shading</label>
+              </div>
+            </details>
+          </div>
+          <div class="row-end"><button type="button" class="btn btn-ghost btn-sm" id="mp-save"><svg class="i"><use href="#i-save"/></svg>Save this map</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 class="h2">New picture with the same shape</h2><button type="button" class="btn btn-ghost btn-icon" data-help="h-shape" aria-label="Help about new pictures with the same shape"><svg class="i"><use href="#i-help"/></svg></button></div>
+        <p class="muted">Keeps this picture’s outlines or layout and draws something new in it.</p>
+        <form id="gd-form" autocomplete="off">
+          <fieldset class="cards2"><legend class="sr-only">Keep which shape</legend>
+            <label class="pick"><input type="radio" name="guide" value="edges" checked><span><b>Outlines</b><small>Exact lines and pose</small></span></label>
+            <label class="pick"><input type="radio" name="guide" value="depth"><span><b>Layout</b><small>Rough depth, freer shapes</small></span></label>
+          </fieldset>
+          <label for="gd-in" class="sub">What should the new picture show?</label>
+          <div class="composer small">
+            <input id="gd-in" type="text" placeholder="e.g. a red sports car on a beach">
+            <button type="submit" class="btn btn-primary" id="gd-go" data-work disabled>Create</button>
+          </div>
+          <p class="hint">Tip: already have a black-and-white outline or depth map? Use it as the picture; it is used as it is.</p>
+        </form>
+        <div id="gd-res"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- one job at a time: what is running -->
+<div id="busybar" class="busybar" role="status" aria-live="polite" hidden>
+  <span class="spin" aria-hidden="true"></span>
+  <span class="what" id="busy-what">Working…</span>
+  <span class="time" id="busy-time"></span>
+  <div class="progress"><i id="busy-p"></i></div>
+</div>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+<!-- picture actions menu (shared by result cards, tray and lightbox) -->
+<div id="menu" class="menu" role="menu" hidden></div>
+
+<input type="file" id="file" accept="image/*" hidden>
+
+<dialog id="lightbox" class="lightbox" aria-label="Picture viewer">
+  <button type="button" class="btn btn-icon lb-close" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+  <button type="button" class="btn btn-icon lb-prev" aria-label="Previous picture"><svg class="i"><use href="#i-prev"/></svg></button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button type="button" class="btn btn-icon lb-next" aria-label="Next picture"><svg class="i"><use href="#i-next"/></svg></button>
+  <div class="lb-bar"></div>
+</dialog>
+
+<dialog id="help" class="drawer" aria-labelledby="help-title">
+  <div class="drawer-head"><h2 id="help-title">Help</h2><button type="button" class="btn btn-ghost btn-icon" id="help-x" aria-label="Close help"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <nav class="help-toc" aria-label="Help topics">
+    <a href="#h-start">Start</a><a href="#h-make">Make pictures</a><a href="#h-edit">Edit</a><a href="#h-maps">Maps &amp; 3D</a><a href="#h-shape">Same shape</a><a href="#h-keys">Keyboard</a><a href="#h-about">Model</a>
+  </nav>
+  <section id="h-start"><h3>How it works</h3>
+    <ol><li><b>Create</b>: describe a picture, or ask anything. The model answers or draws.</li>
+      <li>Every picture lands in <b>Your pictures</b> at the top. Click one to open, save, edit it, make more like it, or see its room maps.</li>
+      <li><b>Edit</b> changes one picture step by step and keeps every version, so you can undo.</li>
+      <li><b>Maps &amp; 3D</b> shows what is where in a room photo, turns it into 3D, or draws a new picture with the same outlines.</li></ol>
+    <p>Only one job runs at a time (one model, one graphics card). The bar at the bottom says what is running and about how long it takes. A job cannot be stopped once started.</p></section>
+  <section id="h-make"><h3>Making pictures</h3>
+    <ul><li>Short and concrete: “a red bicycle by a blue door”.</li>
+      <li>Name the main thing first. Two or three things per picture work best.</li>
+      <li>Put counts and colours next to the thing: “two white cups”.</li>
+      <li>After a picture, just say what to change: “make it night”. The model remembers the conversation (the last 24 messages); start a <b>New chat</b> for something unrelated.</li>
+      <li><b>More like this</b> draws the same description again with new seeds, so you get close variations.</li></ul>
+    <h4>Settings</h4>
+    <ul><li><b>Pictures</b>: how many to draw (up to 8).</li>
+      <li><b>Shape</b>: wide and tall are cut from the middle of a square; the model draws squares.</li>
+      <li><b>Detail</b>: Sharp draws 1024 px by redrawing 9 tiles: about 14 s per picture on the GPU, about 4 minutes on the CPU.</li>
+      <li><b>Best of</b> (under More): draws several and keeps the best one.</li>
+      <li>Words in your message win: “4 pictures”, “wide”, “tall”, “1024”, “hd”.</li></ul></section>
+  <section id="h-edit"><h3>Editing a picture</h3>
+    <p><b>Works well</b>: colours (“make the sofa red”), materials (“make the floor marble”), light and time (“make it night”), season, and styles (Ghibli, anime, watercolor, colorize). The layout stays.</p>
+    <p><b>Works less well</b>: adding, removing or swapping things (“add a cat”, “remove the lamp”). The picture is redrawn from a description, so the idea comes through but the layout changes.</p>
+    <p>Edits come out as 512 px squares; a wide or tall start picture is cut to its middle square.</p>
+    <p>A question (“what is in it?”) gets a written answer instead of a new version. Words like “map”, “3D”, “edges” or “depth” start other tools: use the Maps &amp; 3D tab for those.</p>
+    <p><b>Compare</b> slides between the version before and after. <b>Undo</b> and <b>Redo</b> step through versions; applying a change to an older version replaces the later ones.</p></section>
+  <section id="h-maps"><h3>Room maps and 3D</h3>
+    <ul><li><b>Objects</b>: each kind of thing in its own colour (wall, floor, bed…), with how much of the picture it covers.</li>
+      <li><b>Depth</b>: near to far, in metres.</li>
+      <li><b>Surfaces</b>: which way each surface faces (red: left/right, green: up/down, blue: towards you).</li>
+      <li><b>3D</b>: drag to turn, scroll or pinch to zoom, right-drag or two fingers to move. If walls look bent, try <b>Advanced › Auto-fit</b> or the field-of-view slider.</li></ul>
+    <p>The model learned from indoor room photos; outdoor scenes and drawings give rough results.</p></section>
+  <section id="h-shape"><h3>New picture with the same shape</h3>
+    <p><b>Outlines</b> keep the exact lines and pose of the picture. <b>Layout</b> keeps only how near or far things are, so the new picture is freer. Then say what the new picture should show.</p></section>
+  <section id="h-keys"><h3>Keyboard</h3>
+    <dl class="keys"><dt>Enter</dt><dd>Send / apply</dd><dt>Shift+Enter</dt><dd>New line</dd><dt>/</dt><dd>Go to the text box</dd><dt>?</dt><dd>This help</dd>
+      <dt>Ctrl/⌘+V</dt><dd>Paste a picture</dd><dt>Ctrl/⌘+Z</dt><dd>Undo in Edit</dd><dt>← →</dt><dd>Step through pictures in the viewer, switch tabs</dd><dt>Esc</dt><dd>Close</dd></dl></section>
+  <section id="h-about"><h3>Model</h3><p id="about-txt">Not connected yet.</p>
+    <p>The model runs on this computer. Pictures are not uploaded anywhere and are lost when you close the page, unless you save them.</p></section>
+</dialog>
+</body>
+</html>

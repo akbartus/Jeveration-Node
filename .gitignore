@@ -1,0 +1,9 @@
+node_modules/
+native/lib/
+out/
+.DS_Store
+.claude/
+models/*
+!models/README.md
+vendor/
+dist/

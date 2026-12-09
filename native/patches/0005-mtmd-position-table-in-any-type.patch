@@ -1,0 +1,16 @@
+diff --git a/tools/mtmd/clip.cpp b/tools/mtmd/clip.cpp
+index 204b16f..add1a84 100644
+--- a/tools/mtmd/clip.cpp
++++ b/tools/mtmd/clip.cpp
+@@ -314,6 +314,11 @@ ggml_tensor * clip_graph::resize_position_embeddings(uint32_t interpolation_mode
+ 
+     GGML_ASSERT(pos_embd);
+ 
++    // Teveration: the table may be stored in F16 or a quantized type; interpolate and the CUDA add want F32
++    if (pos_embd->type != GGML_TYPE_F32) {
++        pos_embd = ggml_cast(ctx0, pos_embd, GGML_TYPE_F32);
++    }
++
+     if (height == n_per_side && width == n_per_side) {
+         return pos_embd;
+     }
