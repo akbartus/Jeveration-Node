@@ -131,7 +131,8 @@ Measured on 16 prompts × 2 seeds, scored by CLIP and by a yes/no checklist the 
 - **`node:ffi` is experimental** in Node 26; its API may change.
 - **macOS on Apple Silicon only.**
 - **Pictures are 512 px squares.** Wide, tall and 1024 are made from them.
-- The server answers one request at a time. It listens on 127.0.0.1; set `HOST=0.0.0.0` to serve other machines.
+- The server answers one request at a time. It listens on 127.0.0.1; set `HOST=0.0.0.0` to serve other
+  machines, but only on a network you trust: there is no password.
 
 ## Files
 

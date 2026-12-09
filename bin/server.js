@@ -285,16 +285,30 @@ const serialized = (fn) => (queue = queue.then(fn, fn));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
+const HOST = process.env.HOST || '127.0.0.1';
+const LOCAL = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
+// Only this page may use the API. Another website open in the same browser could otherwise send it requests
+// (cross-site requests) or reach it under its own name (DNS rebinding); on 127.0.0.1 the Host must also be local.
+function allowed(req) {
+  const host = String(req.headers.host || '').toLowerCase();
+  if (LOCAL && !/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(host)) return false;
+  const origin = req.headers.origin;
+  if (origin === undefined) return true;                       // same-origin GET, curl and the like
+  try { return new URL(origin).host.toLowerCase() === host; } catch { return false; }
+}
+
 const server = http.createServer(async (req, res) => {
   const send = (code, body, type = 'application/json') => {
-    res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });
+    res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
     res.end(type === 'application/json' ? JSON.stringify(body) : body);
   };
   try {
+    if (!allowed(req)) return send(403, { error: 'forbidden' });
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
       const name = url.pathname.slice(5);
-      if (!api[name]) return send(404, { error: 'no such call' });
+      if (!Object.hasOwn(api, name)) return send(404, { error: 'no such call' });
+      if (req.method !== 'POST' && name !== 'info') return send(405, { error: 'use POST' });
       let body = {};
       if (req.method === 'POST') {
         const chunks = [];
@@ -314,7 +328,7 @@ const server = http.createServer(async (req, res) => {
         return send(404, 'not found', 'text/plain');
     } else {
       file = path.join(PUBLIC, url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^[/\\]+/, ''));
-      if (!file.startsWith(PUBLIC)) return send(404, 'not found', 'text/plain');
+      if (!file.startsWith(PUBLIC + path.sep)) return send(404, 'not found', 'text/plain');
     }
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, 'not found', 'text/plain');
     send(200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
@@ -323,7 +337,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-const HOST = process.env.HOST || '127.0.0.1';
 server.listen(PORT, HOST, () => console.log(`open http://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${PORT}`));
 const stop = (code = 0) => { try { server.close(); } catch {} try { jev?.close(); } catch {} process.exit(code); };
 process.on('SIGINT', () => stop(0));
