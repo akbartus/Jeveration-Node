@@ -87,9 +87,7 @@ web page  ──►  Node.js (src/*.js)  ──node:ffi──►  llama.cpp + gg
 
 ## Speed
 
-Measured on 2026-12-08 through the server and the page's own API calls (time until the result is back), on a MacBook
-with an **Apple M5 Pro** (18 CPU cores, 20-core GPU, 64 GB), Node 26.12, after one warm-up picture. CPU = the same Mac
-with the GPU switched off (`--cpu` or the page's GPU / CPU switch; 9 threads).
+Measured on a MacBook with an Apple M5 Pro (64 GB). "CPU" means the same Mac with the GPU switched off.
 
 | Task | 8-bit, GPU | 4-bit, GPU | 8-bit, CPU | 4-bit, CPU |
 |---|---|---|---|---|
@@ -143,5 +141,3 @@ with the GPU switched off (`--cpu` or the page's GPU / CPU switch; 9 threads).
   - HED: ControlNet's HED annotator, [lllyasviel/Annotators](https://huggingface.co/lllyasviel/Annotators) (Apache 2.0, as
     [stated by its author](https://github.com/lllyasviel/ControlNet-v1-1-nightly/blob/main/annotator/hed/__init__.py)).
   - Depth: [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) (Apache 2.0).
-
-See NOTICE.
