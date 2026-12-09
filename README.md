@@ -156,7 +156,8 @@ Measured on 16 prompts × 2 seeds, scored by CLIP and by a yes/no checklist the 
 - **Runtime:** ported from [Teveration 2](https://github.com/DmitrofNETDev/Teveration-2) by DmitrofNET (Apache 2.0).
 - **Libraries:** [PrismML's llama.cpp fork](https://github.com/PrismML-Eng/llama.cpp) (MIT).
 - **Annotators:**
-  - HED: ControlNet's HED annotator, [lllyasviel/Annotators](https://huggingface.co/lllyasviel/Annotators).
+  - HED: ControlNet's HED annotator, [lllyasviel/Annotators](https://huggingface.co/lllyasviel/Annotators) (Apache 2.0, as
+    [stated by its author](https://github.com/lllyasviel/ControlNet-v1-1-nightly/blob/main/annotator/hed/__init__.py)).
   - Depth: [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) (Apache 2.0).
 
 See NOTICE.
