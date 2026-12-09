@@ -2,18 +2,21 @@
 
 # Jeveration Node
 
-The Jeveration image model in one GGUF file, run fully locally from Node.js with a web page: draw pictures, change them
-by instruction, and talk to the model. Runs on the graphics card or on the processor (switch in the page).
+Run the [Jeveration](https://huggingface.co/linlinlinlinsdada/Jeveration) image model on your Mac. Jeveration Node is
+a small **Node.js wrapper** around llama.cpp with a simple web page. It runs fully on your computer (Apple Silicon, GPU
+or CPU), with no cloud and no Python.
 
-| File | Size | What |
+What you can do: draw pictures from text, edit them ("make it night"), map and view a room in 3D, and chat.
+
+Download one model file from [Hugging Face](https://huggingface.co/Akbartus/Jeveration-Node-GGUF) and put it in
+`models/`:
+
+| File | Size | |
 |---|---|---|
-| [`Jeveration-8bit.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | the original model in 8 bits: backbone, LoRA, image part, vision tower, chat, guide-map networks |
-| [`Jeveration-4bit-mix.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | the same in a 4-bit mix (importance-weighted); a little less faithful |
+| [`Jeveration-8bit.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | original quality (default) |
+| [`Jeveration-4bit-mix.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | smaller, a little less exact |
 
-Each file is complete: the two guide-map networks (HED edges and Depth Anything V2 Small, 79 MB) are built in, so
-there is nothing else to download. Download the files from [Hugging Face](https://huggingface.co/Akbartus/Jeveration-Node-GGUF) (each file page shows its SHA-256) and put them in
-`models/` (see `models/README.md`); they are too big for GitHub. Pick the model and **GPU / CPU** in the page
-(top right).
+Each file has everything inside it; there is nothing else to download.
 
 ## Screenshots
 
@@ -30,17 +33,12 @@ there is nothing else to download. Download the files from [Hugging Face](https:
 
 ## What it does
 
-Three tabs that share one **Your pictures** strip:
+- **Create:** type what you want to see and get one or more pictures.
+- **Edit:** change a picture with words ("make it night"), undo any step, and compare before and after.
+- **Maps & 3D:** see what is where in a room, how far away it is, and turn the room around in 3D.
+- **Chat:** ask the model anything, or ask about a picture.
 
-- **Create:** describe a picture or ask anything ("4 pictures of a lighthouse at night", "a wide photo of a lake").
-  Settings as buttons: how many, shape (square, wide, tall), detail (512, or Sharp: 1024 redrawn in 9 tiles), best of.
-  Every picture has Edit, More like this, Save and more.
-- **Edit:** change one picture step by step ("make the sofa red", then "make it night"). Quick buttons for light, season,
-  style (Ghibli, anime, watercolor, colorize) and colour; Undo/Redo, before/after Compare, and every version kept.
-- **Maps & 3D:** what is where in a room (13 indoor classes), depth in metres, surface directions, and the room in 3D;
-  or a new picture with the same outlines or layout ("a red sports car").
-- First-visit examples, a Help panel (`?`), tips while you type, light and dark themes, works on phone-size screens.
-- **GPU / CPU** and the model file are switched in the header.
+Switch between **GPU** and **CPU**, and between the two model files, at the top of the page.
 
 ## Needs
 
@@ -63,35 +61,29 @@ npm start
 
 Then open http://127.0.0.1:7860.
 
-`npm run build-native` (`bin/build-native.js`; `sh native/build.sh` still works and calls it) clones PrismML's
-llama.cpp fork at a pinned commit into `vendor/`, applies three small patches from `native/patches`, and builds the
-libraries plus a small forwarding shim (`native/CMakeLists.txt`) into `native/lib`. Options: `-- --cpu` (without
-Metal), or any `-DGGML_...=...` for cmake.
+What the commands do:
 
-As a command (from `npm pack`, or `npm install -g jeveration-node` once it is published): `jeveration --models DIR`
-(`--cpu`, `PORT`, `HOST` as above; default models folder: `./models` in the current folder). The package carries no
-model files: put them in that folder. Without a prebuilt
-`jeveration-node-darwin-arm64` package, build the libraries once with `jeveration build-native`.
+- `npm install` gets the one library the page needs (three.js, for the 3D view).
+- `npm run build-native` downloads llama.cpp, applies three small patches and builds it for your Mac (a few minutes,
+  once). Add `-- --cpu` to build without GPU support.
+- `npm start` starts the app. Use `PORT=7861 npm start` for another port, or `npm start -- --cpu` to start on the CPU.
 
 ## How it works
 
 ```
-Node (src/*.js)  ──node:ffi──►  libllama + libggml + libmtmd  (PrismML fork)  ──►  GPU (Metal) / CPU
-                 └─────────►   libjnshim (≈130 lines of C++, forwarding only)
+web page  ──►  Node.js (src/*.js)  ──node:ffi──►  llama.cpp + ggml  ──►  GPU (Metal) or CPU
 ```
 
-The engine is a JavaScript port of Teveration 2's runtime. The shim exists only because `node:ffi` can't pass a C
-struct by value. The guide-map networks (`src/annotators.js`) run in plain JavaScript with Apple Accelerate, about
-1 s each (`JEVERATION_NO_ACCELERATE=1` sends their matrix products to ggml on the CPU instead: about 1.2 s for HED,
-1.7 s for depth).
-
-- **Correction rounds:** after the single pass, the least confident half of the 128 picture codes is redrawn twice, at
-  temperature 0.6. This fixes most broken bodies, hands and faces, for about 0.35 s.
-- **Best of:** makes several pictures and keeps the one the model's own judge rates highest. Optional CLIP scoring:
-  put OpenAI's `open_clip_model.safetensors` (ViT-L/14-336) in `models/`.
-- **Edits:** the vision part describes the picture, the chat part rewrites that with the change first, and the picture
-  is redrawn over its own HED edges, so the layout stays. Colours, materials, light, time of day and styles work well;
-  adding or removing objects mostly doesn't (the model has no edit training).
+- The **web page** talks to a small **Node.js server** on your Mac.
+- The server is a **Node.js wrapper**: it calls llama.cpp directly through Node's built-in `node:ffi`, with no Python
+  and no separate C++ program. A tiny C++ helper (about 130 lines) only passes along a few calls `node:ffi` can't make
+  itself.
+- **Pictures:** the model writes 128 picture codes, then redraws the least sure half twice; this fixes most broken
+  hands and faces.
+- **Edits:** the model describes the picture, rewrites the description with your change, and redraws it over the
+  picture's own outlines, so the layout stays. Colours, light, season and style work well; adding or removing things
+  often doesn't.
+- **Maps:** edges and depth come from two small networks inside the model file, run in JavaScript.
 
 ## Speed
 
@@ -117,19 +109,10 @@ with the GPU switched off (`--cpu` or the page's GPU / CPU switch; 9 threads).
   styles, maps) takes 25–50 s, and Sharp 1024 about 4 minutes.
 - Other Macs will differ: one with fewer cores or less memory may be several times slower.
 
-## Tested and not kept
-
-Measured on 16 prompts × 2 seeds, scored by CLIP and by a yes/no checklist the vision part answers:
-
-- **Rewriting the prompt into a detailed scene first:** slightly worse (CLIP 0.2995 against 0.3036).
-- **Draw, check what's missing, redraw:** fixes a real miss now and then, but not reliably.
-- **Classifier-free guidance (1.5–4):** small, noisy gains (27 → 29–31 of 32 fully correct), crisper but harsher
-  pictures, no missing objects added. Left off.
-
 ## Limits
 
 - **`node:ffi` is experimental** in Node 26; its API may change.
-- **macOS on Apple Silicon only.**
+- **Tested on macOS** (Apple Silicon).
 - **Pictures are 512 px squares.** Wide, tall and 1024 are made from them.
 - The server answers one request at a time. It listens on 127.0.0.1; set `HOST=0.0.0.0` to serve other
   machines, but only on a network you trust: there is no password.
