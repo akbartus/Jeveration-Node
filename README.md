@@ -11,12 +11,20 @@ What you can do: draw pictures from text, edit them ("make it night"), map and v
 Download one model file from [Hugging Face](https://huggingface.co/Akbartus/Jeveration-Node-GGUF) and put it in
 `models/`:
 
-| File | Size | |
+| File | Size | Precision |
 |---|---|---|
-| [`Jeveration-8bit.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | original quality (default) |
-| [`Jeveration-4bit-mix.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | smaller, a little less exact |
+| [`Jeveration-8bit.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | 8-bit: original quality (default) |
+| [`Jeveration-4bit-mix.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | mostly 4-bit: smaller, a little less exact |
 
-Each file has everything inside it; there is nothing else to download.
+Both files hold the same parts:
+
+- **Language model:** Qwen3.5-4B with Jeveration's LoRA (on for drawing, off for chat).
+- **Picture part:** writes the picture codes and turns them into an image (TA-TiTok decoder, CLIP text encoder), plus
+  the room-map heads (objects, depth, surfaces).
+- **Vision part:** reads pictures, for questions and edits.
+- **Guide maps:** HED edges and Depth Anything V2 Small (79 MB).
+
+You need only one file: everything is inside it.
 
 ## Screenshots
 
