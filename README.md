@@ -10,10 +10,23 @@ by instruction, and talk to the model. Runs on the graphics card or on the proce
 | [`Jeveration-8bit.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-8bit.gguf) | 7.2 GB | the original model in 8 bits: backbone, LoRA, image part, vision tower, chat, guide-map networks |
 | [`Jeveration-4bit-mix.gguf`](https://huggingface.co/Akbartus/Jeveration-Node-GGUF/resolve/main/Jeveration-4bit-mix.gguf) | 6.0 GB | the same in a 4-bit mix (importance-weighted); a little less faithful |
 
-Each file is complete: it also carries the two guide-map networks (HED edges and Depth Anything V2 Small, 79 MB, as
-tensors `ann.*` that the native loader skips). Download them from [Hugging Face](https://huggingface.co/Akbartus/Jeveration-Node-GGUF) (each file page shows its SHA-256) and put them in
+Each file is complete: the two guide-map networks (HED edges and Depth Anything V2 Small, 79 MB) are built in, so
+there is nothing else to download. Download the files from [Hugging Face](https://huggingface.co/Akbartus/Jeveration-Node-GGUF) (each file page shows its SHA-256) and put them in
 `models/` (see `models/README.md`); they are too big for GitHub. Pick the model and **GPU / CPU** in the page
 (top right).
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/create.jpg" alt="Create: four pictures from one description"><br><b>Create</b>: four pictures from one sentence, in about 4 s.</td>
+<td width="50%"><img src="docs/screenshots/edit.jpg" alt="Edit: before and after"><br><b>Edit</b>: "make it a snowy winter night", with a before/after slider.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/maps.jpg" alt="Room maps: objects"><br><b>Room maps</b>: what is where (sofa, table, wall, floor...).</td>
+<td width="50%"><img src="docs/screenshots/maps-3d.jpg" alt="3D view of the room"><br><b>3D</b>: the same room as a 3D view you can turn around.</td>
+</tr>
+</table>
 
 ## What it does
 
